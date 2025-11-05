@@ -1,0 +1,63 @@
+<?php
+
+$name = "Danijela";
+$password = "d1212d1d212w12";
+
+/**
+ * Driver: MySQLI
+ */
+$baza = mysqli_connect(hostname:"localhost", username:"root", password:"", database:"php27");
+//$baza->query(query:"INSERT INTO users (username, password) VALUES ('$name', '$password')");
+//$name = $baza->real_escape_string($name);
+//$password = $baza->real_escape_string($password);
+
+/**
+ * Driver: PDO
+ */
+$pdo = new PDO(dsn:'mysql:host=localhost;dbname=php27', username:"root", password:"");
+
+$stmt = $pdo->prepare(query:"INSERT INTO users (username, password) VALUES (:name, :password)");
+
+$stmt->bindParam(param:':name', var:$name);
+$stmt->bindParam(param:':password', var:$password);
+//$stmt->execute();
+//isto kao ovo dolje, stvar pristupa
+
+
+// $stmt->execute([':name' => $name,':password' => $password]);
+
+$stmt2 = $pdo->prepare(query:"SELECT * FROM users WHERE username=:name");
+$stmt2->bindParam(":name", $name);
+$stmt2->execute();
+
+if($stmt2->rowCount() < 5) {
+    echo "Imamo manje od 5 rezultata";
+}
+
+/**
+ *  fetch -> Vraca samo 1 rezultat u vidu assoc array 
+ *  fetchAll -> Vraca sve rezultate koje smo nasli u vidu niza
+ */
+
+$users = $stmt2->fetch();
+
+var_dump($users);
+
+
+/**
+ * PDO:
+ *  -> Pristup:
+ *      OOP
+ *  -> Vrsta baze:
+ *      MySQL, PostgreSQL, SQLite, Oracle, SQL Server....
+ *  -> SELECT * FROM users WHERE name=:name, :name=$name
+ *  -> Try/Catch
+ *
+ * MySQLI:
+ *  -> Pristup:
+ *      Proceduralni: mysqli_query, OOP: $baza->query
+ *  -> Vrsta baze:
+ *      MySQL
+ *  -> query("SELECT * FROM users WHERE name='$name'")
+ */
+
